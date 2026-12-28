@@ -1,105 +1,63 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useGameStore } from '../store/gameStore'
 
 export default function FishingGame() {
-  const [indicatorPosition, setIndicatorPosition] = useState(0)
-  const [direction, setDirection] = useState(1) // 1 = droite, -1 = gauche
-  const [result, setResult] = useState<'pending' | 'success' | 'fail'>('pending')
-  const [showResult, setShowResult] = useState(false)
+  const [position, setPosition] = useState(0)
+  const [result, setResult] = useState<'pending'|'success'|'fail'>('pending')
+  const currentPosition = useRef(0)
+  const finished = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
-  const nearbyFish = useGameStore((state) => state.nearbyFish)
-  const endFishing = useGameStore((state) => state.endFishing)
-  const catchFish = useGameStore((state) => state.catchFish)
-
-  // Animation de l'indicateur
-  useEffect(() => {
-    if (showResult) return
-
-    const speed = 2 // Vitesse de déplacement
-    const interval = setInterval(() => {
-      setIndicatorPosition((pos) => {
-        const newPos = pos + direction * speed
-
-        // Rebondir aux bords
-        if (newPos >= 100) {
-          setDirection(-1)
-          return 100
-        }
-        if (newPos <= 0) {
-          setDirection(1)
-          return 0
-        }
-
-        return newPos
-      })
-    }, 16) // ~60fps
-
-    return () => clearInterval(interval)
-  }, [direction, showResult])
-
-  // Gestion de la touche espace
-  const handleCatch = useCallback(() => {
-    if (showResult) return
-
-    // Zone verte : entre 40% et 60%
-    const isInGreenZone = indicatorPosition >= 35 && indicatorPosition <= 65
-
-    setResult(isInGreenZone ? 'success' : 'fail')
-    setShowResult(true)
-
-    // Attendre un peu puis fermer
-    setTimeout(() => {
-      if (isInGreenZone && nearbyFish) {
-        catchFish(nearbyFish.id)
-      }
-      endFishing(isInGreenZone)
-    }, 1500)
-  }, [indicatorPosition, showResult, nearbyFish, catchFish, endFishing])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault()
-        handleCatch()
-      }
+  useEffect(()=>{
+    let start:number|undefined
+    let frame=0
+    const tick=(now:number)=>{
+      if(finished.current)return
+      start??=now
+      const cycle=((now-start)*.11)%200
+      currentPosition.current=cycle<=100?cycle:200-cycle
+      setPosition(currentPosition.current)
+      frame=requestAnimationFrame(tick)
     }
+    frame=requestAnimationFrame(tick)
+    closeRef.current?.focus()
+    return()=>{cancelAnimationFrame(frame);if(timer.current)clearTimeout(timer.current)}
+  },[])
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleCatch])
-
-  return (
-    <div className="fishing-game">
-      <h2>🎣 Pêche en cours !</h2>
-
-      {!showResult ? (
-        <>
-          <p>Appuyez sur ESPACE quand l'indicateur est dans la zone verte !</p>
-
-          <div className="timing-bar">
-            <div
-              className="timing-indicator"
-              style={{ left: `calc(${indicatorPosition}% - 4px)` }}
-            />
-          </div>
-
-          <p>Timing : {Math.round(indicatorPosition)}%</p>
-        </>
-      ) : (
-        <div className={`fishing-result ${result}`}>
-          {result === 'success' ? (
-            <>
-              <p>🎉 BRAVO !</p>
-              <p>+100 points</p>
-            </>
-          ) : (
-            <>
-              <p>😢 Raté !</p>
-              <p>Le poisson s'est échappé...</p>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+  const catchNow=useCallback(()=>{
+    if(finished.current)return
+    finished.current=true
+    const success=currentPosition.current>=35 && currentPosition.current<=65
+    setResult(success?'success':'fail')
+    timer.current=setTimeout(()=>{
+      const store=useGameStore.getState()
+      if(success && store.nearbyFish)store.catchFish(store.nearbyFish.id)
+      store.endFishing(success)
+    },1200)
+  },[])
+  const cancel=useCallback(()=>{
+    if(finished.current)return
+    finished.current=true
+    useGameStore.getState().endFishing(false)
+  },[])
+  useEffect(()=>{
+    const key=(e:KeyboardEvent)=>{
+      if(e.code==='Space'){e.preventDefault();if(!e.repeat)catchNow()}
+      if(e.key==='Escape'){e.preventDefault();cancel()}
+    }
+    window.addEventListener('keydown',key)
+    return()=>window.removeEventListener('keydown',key)
+  },[catchNow,cancel])
+  return(
+    <section className="fishing-game" role="dialog" aria-modal="true" aria-labelledby="fishing-title">
+      <button ref={closeRef} className="modal-close" type="button" aria-label="Annuler la pêche" onClick={cancel} disabled={result!=='pending'}>×</button>
+      <h2 id="fishing-title">Une prise !</h2>
+      {result==='pending'?<>
+        <p>Appuie dans la zone verte.</p>
+        <div className="timing-bar" aria-label="Indicateur de pêche"><div className="timing-indicator" style={{left:`calc(${position}% - 3px)`}}/></div>
+        <button type="button" className="catch-button" onClick={catchNow}>Attraper · Espace</button>
+      </>:<div className={`fishing-result ${result}`} role="status">{result==='success'?'Bravo ! +100 points':'Raté, prochaine tentative !'}</div>}
+    </section>
   )
 }

@@ -1,5 +1,6 @@
 import Water from './Water'
 import Boat from './Boat'
+import Wake from './Wake'
 import FishObjective from './FishObjective'
 import CameraController from './CameraController'
 import Island from './Island'
@@ -21,11 +22,13 @@ export default function Game() {
 
       {/* Bateau pilotable */}
       <Boat />
+      <Wake />
 
       {/* === ÎLES === */}
       {islands.map(island => (
         <Island
           key={island.id}
+          id={island.id}
           position={island.position}
           scale={island.scale}
         />

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { waterHeight } from '../physics/waves'
 
 interface BuoyProps {
   position: [number, number, number]
@@ -13,7 +14,7 @@ export default function Buoy({ position, color = '#E74C3C', wobbleX = 0, wobbleZ
   const groupRef = useRef<THREE.Group>(null)
   const smoothWobble = useRef({ x: 0, z: 0 })
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!groupRef.current) return
 
     // Smooth interpolation for visual wobble
@@ -30,6 +31,7 @@ export default function Buoy({ position, color = '#E74C3C', wobbleX = 0, wobbleZ
     // Also apply a slight position offset at the base (anchor point moves less than top)
     groupRef.current.position.x = position[0] + smoothWobble.current.x * 0.3
     groupRef.current.position.z = position[2] + smoothWobble.current.z * 0.3
+    groupRef.current.position.y = waterHeight(groupRef.current.position.x, groupRef.current.position.z, clock.elapsedTime) + .28
   })
 
   return (

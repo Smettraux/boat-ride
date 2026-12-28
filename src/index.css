@@ -21,3 +21,6 @@ body {
 canvas {
   display: block;
 }
+
+body{background:#176987}
+.graphics-fallback{position:fixed;inset:45% 15% auto;z-index:101;text-align:center;background:#173a45;color:#fff3de;border-radius:16px;padding:20px;box-shadow:0 16px 48px #12354866;pointer-events:none}
