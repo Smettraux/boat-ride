@@ -48,7 +48,6 @@ This project is **work in progress** and will evolve over time. It's a personal 
 - **React 18** + **TypeScript** - Modern React with type safety
 - **React Three Fiber** - Declarative Three.js in React
 - **@react-three/drei** - Useful helpers for R3F
-- **@react-three/postprocessing** - Post-processing effects (bloom, vignette)
 - **Zustand** - Lightweight state management
 - **Three.js** - 3D rendering engine
 - **GLSL** - Custom shaders for water effects
@@ -63,7 +62,6 @@ This project is **work in progress** and will evolve over time. It's a personal 
 - 🎯 **Buoys** - Anchored markers that wobble when hit
 - 🌊 **Wind Waker Style Water** - Simplified cel-shaded ocean
 - 📷 **Smooth Camera** - Delta-time based follow system
-- ✨ **Post-Processing** - Bloom and vignette effects
 
 ## 🚀 Getting Started
 
@@ -123,3 +121,8 @@ This is a personal learning project. Feel free to explore the code for education
 ---
 
 Made with ❤️ while learning Three.js
+
+
+### Static deployment
+
+Build with Node.js 24: `npm ci --ignore-scripts`, `npm test`, then `npm run build`. The output uses relative asset URLs and can be served at a directory such as `/demo/boat-ride/`.

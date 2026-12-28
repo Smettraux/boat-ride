@@ -69,7 +69,7 @@ export const sections: Section[] = [
   },
   {
     id:'island-2',title:'À propos',subtitle:'Le port d’attache',
-    text:'Je suis Steve Mettraux, développeur web full-stack et ingénieur des médias diplômé de la HEIG-VD. J’aime concevoir des expériences numériques intuitives, autant sur le plan technique que visuel. Engagé comme sergent sapeur-pompier au SDISJV, je cultive aussi le travail d’équipe et la capacité à m’adapter.',
+    text:'Je suis Steve Mettraux, développeur web full-stack et ingénieur des médias diplômé de la HEIG-VD. J’aime concevoir des expériences numériques intuitives, autant sur le plan technique que visuel. Engagé comme sergent-chef sapeur-pompier au SDISJV, je cultive aussi le travail d’équipe et la capacité à m’adapter.',
     highlights:['Développement web full-stack','Ingénierie des médias · HEIG-VD','UX/UI et prototypage','Curiosité, créativité et esprit d’équipe'],
   },
   {
@@ -92,7 +92,7 @@ export const sections: Section[] = [
     text:'Un parcours à la croisée de l’ingénierie des médias, du développement, de l’administration publique et des systèmes embarqués.',
     entries:[
       {title:'Analyste IT · Grand Conseil de Genève',meta:'Février 2023 – aujourd’hui',description:'Modernisation d’applications parlementaires, outils internes et interfaces adaptées aux députés.'},
-      {title:'Sergent sapeur-pompier & développeur web · SDISJV',meta:'Janvier 2018 – aujourd’hui',description:'Engagement opérationnel ; contribution aux outils numériques du service.'},
+      {title:'Sergent-chef sapeur-pompier & développeur web · SDISJV',meta:'Janvier 2018 – aujourd’hui',description:'Engagement opérationnel ; contribution aux outils numériques du service.'},
       {title:'Ingénieur médias & systèmes embarqués · Meccad',meta:'Janvier 2024 – août 2025',description:'Interfaces web industrielles et développement logiciel pour des systèmes embarqués.'},
       {title:'Data Analyst · Paul Vaucher',meta:'Août 2023 – janvier 2024',description:'Analyse et visualisation des données énergétiques.'},
       {title:'Stagiaire UX/UI · Antistatique',meta:'Mai – août 2022',description:'Travail de Bachelor pour Fait Maison : recherche utilisateur, cartographie et intégration web.'},
