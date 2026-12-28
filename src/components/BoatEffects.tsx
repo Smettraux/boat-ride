@@ -119,7 +119,9 @@ export function SplashEffects() {
         age:0,life:landing?1.05:.85,x:event.x,z:event.z,power,
       })
     }
-    drops.current.forEach((p,i)=>{
+    const hasDrops=drops.current.some(p=>p.active)
+    mesh.current.visible=hasDrops
+    if(hasDrops) drops.current.forEach((p,i)=>{
       if(p.active){
         p.age+=dt
         p.vy-=11*dt
@@ -132,7 +134,7 @@ export function SplashEffects() {
       transform.rotation.set(0,0,0);transform.updateMatrix()
       mesh.current!.setMatrixAt(i,transform.matrix)
     })
-    mesh.current.instanceMatrix.needsUpdate=true
+    if(hasDrops) mesh.current.instanceMatrix.needsUpdate=true
     rings.current.forEach((r,i)=>{
       const ring=ringMeshes.current[i]
       if(!ring)return
@@ -147,7 +149,7 @@ export function SplashEffects() {
     })
   },-1)
   return <group>
-    <instancedMesh ref={mesh} args={[undefined,undefined,SPLASH_COUNT]} frustumCulled={false}>
+    <instancedMesh ref={mesh} args={[undefined,undefined,SPLASH_COUNT]} frustumCulled={false} visible={false}>
       <icosahedronGeometry args={[1,0]}/>
       <meshStandardMaterial color="#d9f8f5" roughness={.3} emissive="#467f85" emissiveIntensity={.18}/>
     </instancedMesh>

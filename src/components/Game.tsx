@@ -10,7 +10,8 @@ import { useGameStore } from '../store/gameStore'
 
 export default function Game() {
   const fishes = useGameStore((state) => state.fishes)
-  const buoys = useGameStore((state) => state.buoys)
+  const buoys = useGameStore((state) => state.buoys, (a,b) =>
+    a.length===b.length && a.every((v,i)=>v.id===b[i].id && v.position===b[i].position && v.color===b[i].color))
   const islands = useGameStore((state) => state.islands)
 
   return (
@@ -42,10 +43,9 @@ export default function Game() {
       {buoys.map(buoy => (
         <Buoy
           key={buoy.id}
+          id={buoy.id}
           position={buoy.position}
           color={buoy.color}
-          wobbleX={buoy.wobbleX}
-          wobbleZ={buoy.wobbleZ}
         />
       ))}
 

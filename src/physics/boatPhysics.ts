@@ -139,3 +139,17 @@ export function stepBoat(
   if (Math.abs(boat.x) >= WORLD_LIMIT && boat.x * boat.vx > 0) boat.vx = 0
   if (Math.abs(boat.z) >= WORLD_LIMIT && boat.z * boat.vz > 0) boat.vz = 0
 }
+
+// Keep render pose continuous at refresh rates that are not multiples of 120 Hz.
+export function interpolateBoatPose(out: BoatState, previous: BoatState, current: BoatState, remainder: number) {
+  const t = Math.max(0, Math.min(1, remainder / STEP))
+  out.x = previous.x + (current.x - previous.x) * t
+  out.z = previous.z + (current.z - previous.z) * t
+  out.yaw = previous.yaw + (current.yaw - previous.yaw) * t
+  out.vx = previous.vx + (current.vx - previous.vx) * t
+  out.vz = previous.vz + (current.vz - previous.vz) * t
+  out.yawVelocity = previous.yawVelocity + (current.yawVelocity - previous.yawVelocity) * t
+  out.hop = previous.hop + (current.hop - previous.hop) * t
+  out.hopVelocity = previous.hopVelocity + (current.hopVelocity - previous.hopVelocity) * t
+  return out
+}

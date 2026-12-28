@@ -2,21 +2,23 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { waterHeight } from '../physics/waves'
+import { useGameStore } from '../store/gameStore'
 
 interface BuoyProps {
+  id: string
   position: [number, number, number]
   color?: string
-  wobbleX?: number
-  wobbleZ?: number
 }
 
-export default function Buoy({ position, color = '#E74C3C', wobbleX = 0, wobbleZ = 0 }: BuoyProps) {
+export default function Buoy({ id, position, color = '#E74C3C' }: BuoyProps) {
   const groupRef = useRef<THREE.Group>(null)
   const smoothWobble = useRef({ x: 0, z: 0 })
 
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return
 
+    const state=useGameStore.getState().buoys.find(b=>b.id===id)
+    const wobbleX=state?.wobbleX??0,wobbleZ=state?.wobbleZ??0
     // Smooth interpolation for visual wobble
     smoothWobble.current.x = THREE.MathUtils.lerp(smoothWobble.current.x, wobbleX, 1 - Math.exp(-10 * delta))
     smoothWobble.current.z = THREE.MathUtils.lerp(smoothWobble.current.z, wobbleZ, 1 - Math.exp(-10 * delta))

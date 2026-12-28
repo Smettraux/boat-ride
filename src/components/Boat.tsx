@@ -2,7 +2,7 @@ import { useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGameStore } from '../store/gameStore'
-import { advanceFixed, emptyControls, initialBoatState, stepBoat, NORMAL_SPEED } from '../physics/boatPhysics'
+import { advanceFixed, emptyControls, initialBoatState, stepBoat, interpolateBoatPose, NORMAL_SPEED } from '../physics/boatPhysics'
 import type { Controls } from '../physics/boatPhysics'
 import { waterHeight } from '../physics/waves'
 import BoatModel from './BoatModel'
@@ -19,6 +19,8 @@ const movementKeys: Record<string, keyof Controls> = {
 export default function Boat() {
   const groupRef = useRef<THREE.Group>(null)
   const boat = useRef(initialBoatState())
+  const previous = useRef(initialBoatState())
+  const renderPose = useRef(initialBoatState())
   const keys = useRef(emptyControls())
   const accumulator = useRef(0)
   const contacts = useRef(new Set<string>())
@@ -71,14 +73,15 @@ export default function Boat() {
   useFrame(({ clock }, delta) => {
     const group = groupRef.current
     if (!group) return
-    const s = boat.current
+    const sim = boat.current
     const store = useGameStore.getState()
     const dt = Math.min(Math.max(delta, 0), 0.1)
     if (store.isFishing || store.activeSection) {
       keys.current = emptyControls()
       accumulator.current = 0
-      s.vx = s.vz = s.yawVelocity = 0
-      s.hop = s.hopVelocity = 0
+      sim.vx = sim.vz = sim.yawVelocity = 0
+      sim.hop = sim.hopVelocity = 0
+      Object.assign(previous.current, sim)
     } else {
       const buoys = store.buoys.map(b => ({ id: b.id, position: b.position, radius: 0.65 }))
       const touch=store.touchControls
@@ -88,12 +91,15 @@ export default function Boat() {
         boost: keys.current.boost || touch.boost, jump: keys.current.jump || touch.jump,
       }
       accumulator.current = advanceFixed(accumulator.current, dt, step => {
-        stepBoat(s, input, step, store.islands, buoys, contacts.current, store.applyBuoyImpulse, emitJumpEvent)
+        Object.assign(previous.current, sim)
+        stepBoat(sim, input, step, store.islands, buoys, contacts.current, store.applyBuoyImpulse, emitJumpEvent)
         keys.current.jump = input.jump = false
         if (store.touchControls.jump) store.setTouchControl('jump', false)
       })
     }
 
+    // The simulation stays deterministic; the displayed pose is smooth even at 144/165/240 Hz.
+    const s = interpolateBoatPose(renderPose.current, previous.current, sim, accumulator.current)
     const t = clock.elapsedTime
     const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw)
     const rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw)

@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { advanceFixed, emptyControls, initialBoatState, stepBoat, NORMAL_SPEED, BOOST_SPEED } from '../src/physics/boatPhysics.ts'
+import { advanceFixed, emptyControls, initialBoatState, stepBoat, NORMAL_SPEED, BOOST_SPEED, interpolateBoatPose } from '../src/physics/boatPhysics.ts'
 import { waterHeight, WATER_LEVEL, WAVES } from '../src/physics/waves.ts'
+import {wakePoint,appendWakePoint,connectWake} from '../src/physics/wakeHistory.ts'
 
 function simulate(fps, seconds, input, boat = initialBoatState(), islands = [], buoys = [], onContact = () => {}) {
   let accumulator = 0
@@ -92,4 +93,46 @@ test('arcade jump reaches about two metres and emits two splash events', () => {
   assert.equal(boat.hop,0)
   assert.equal(boat.hopVelocity,0)
   assert.deepEqual(events.map(e=>e.type),['takeoff','landing'])
+})
+
+
+test('interpolated high-speed movement is continuous at 144, 165 and 240 Hz', () => {
+  for (const fps of [144,165,240]) {
+    const boat=initialBoatState()
+    boat.vz=-BOOST_SPEED
+    const previous={...boat}
+    const pose={...boat}
+    let accumulator=0,lastZ=0
+    for(let frame=0;frame<fps;frame++){
+      accumulator=advanceFixed(accumulator,1/fps,dt=>{
+        Object.assign(previous,boat)
+        stepBoat(boat,{...emptyControls(),forward:true,boost:true},dt,[],[],new Set(),()=>{})
+      })
+      interpolateBoatPose(pose,previous,boat,accumulator)
+      if(frame>4) assert.ok(Math.abs(lastZ-pose.z-BOOST_SPEED/fps)<1e-7,`fps=${fps},frame=${frame},displacement=${lastZ-pose.z}`)
+      lastZ=pose.z
+    }
+  }
+})
+
+test('wake emitter follows lateral and reverse velocity, not the model heading', () => {
+  assert.deepEqual(wakePoint(10,20,8,0,1),{x:8.2,z:20,time:1,speed:8,dx:1,dz:0})
+  assert.deepEqual(wakePoint(10,20,-5,0,1),{x:11.8,z:20,time:1,speed:5,dx:-1,dz:0})
+  assert.equal(wakePoint(1,2,0,0,1),null)
+})
+
+test('wake history preserves old world points and breaks gaps after a stop or jump', () => {
+  const history=[]
+  const first=wakePoint(0,0,0,-10,0)
+  appendWakePoint(history,first,0)
+  const old={...history[0]}
+  const next=wakePoint(.3,-.4,6,-8,.04)
+  appendWakePoint(history,next,.04)
+  assert.deepEqual(history[0],old)
+  assert.equal(connectWake(first,next),true)
+  const restarted=wakePoint(1,-2,1,-10,.8)
+  appendWakePoint(history,restarted,.8)
+  assert.equal(connectWake(next,restarted),false)
+  appendWakePoint(history,null,2.1)
+  assert.equal(history.length,0)
 })
