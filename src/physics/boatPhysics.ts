@@ -2,8 +2,9 @@ export const STEP = 1 / 120
 export const NORMAL_SPEED = 12
 export const BOOST_SPEED = 19
 export const WORLD_LIMIT = 45
-export const JUMP_SPEED = 8.2
+export const JUMP_SPEED = 9.6
 export const JUMP_GRAVITY = 17
+export const BUOY_CLEARANCE = 1.95
 export interface JumpEvent {
   type: 'takeoff' | 'landing'
   x: number
@@ -130,7 +131,11 @@ export function stepBoat(
   }
   for (const island of islands) resolve(island, false)
   const nextContacts = new Set<string>()
-  for (const buoy of buoys) if (resolve(buoy, true)) nextContacts.add(buoy.id)
+  // The hull may clear floating obstacles at the top of the jump.
+  // Coastlines remain solid regardless of altitude.
+  if (boat.hop < BUOY_CLEARANCE) {
+    for (const buoy of buoys) if (resolve(buoy, true)) nextContacts.add(buoy.id)
+  }
   contacts.clear()
   nextContacts.forEach(id => contacts.add(id))
 

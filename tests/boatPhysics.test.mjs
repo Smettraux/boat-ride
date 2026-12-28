@@ -77,7 +77,7 @@ test('shared water height is bounded and varies over time', () => {
 })
 
 // A jump generates exactly one splash at takeoff and one at water landing.
-test('arcade jump reaches about two metres and emits two splash events', () => {
+test('arcade jump reaches about 2.7 metres and emits two splash events', () => {
   const boat=initialBoatState()
   const keys=emptyControls()
   const contacts=new Set()
@@ -89,7 +89,7 @@ test('arcade jump reaches about two metres and emits two splash events', () => {
     keys.jump=false
     max=Math.max(max,boat.hop)
   }
-  assert.ok(max>1.8 && max<2.2, 'peak '+max)
+  assert.ok(max>2.6 && max<2.8, 'peak '+max)
   assert.equal(boat.hop,0)
   assert.equal(boat.hopVelocity,0)
   assert.deepEqual(events.map(e=>e.type),['takeoff','landing'])
@@ -135,4 +135,36 @@ test('wake history preserves old world points and breaks gaps after a stop or ju
   assert.equal(connectWake(next,restarted),false)
   appendWakePoint(history,null,2.1)
   assert.equal(history.length,0)
+})
+
+
+test('a timed jump passes over a buoy without collision, while an island stays solid', () => {
+  const start=initialBoatState()
+  start.vz=-BOOST_SPEED
+  const buoy={id:'buoy',position:[0,0,-8],radius:.65}
+  const contacts=new Set(),keys={...emptyControls(),forward:true,boost:true,jump:true}
+  const hits=[]
+  for(let i=0;i<120;i++){
+    stepBoat(start,keys,1/120,[],[buoy],contacts,(id)=>hits.push(id))
+    keys.jump=false
+  }
+  assert.ok(start.z < -15,`jump reached ${start.z}`)
+  assert.equal(hits.length,0)
+
+  const grounded=initialBoatState()
+  grounded.vz=-BOOST_SPEED
+  const groundHits=[]
+  for(let i=0;i<120;i++)stepBoat(grounded,{...emptyControls(),forward:true,boost:true},1/120,[],[buoy],new Set(),id=>groundHits.push(id))
+  assert.ok(grounded.z > -8)
+  assert.ok(groundHits.length>0)
+
+  const islandBoat=initialBoatState()
+  islandBoat.vz=-BOOST_SPEED
+  const island={id:'island',position:[0,0,-8],radius:3.5}
+  const hop={...emptyControls(),forward:true,boost:true,jump:true}
+  for(let i=0;i<120;i++){
+    stepBoat(islandBoat,hop,1/120,[island],[],new Set(),()=>{})
+    hop.jump=false
+  }
+  assert.ok(islandBoat.z > -3, 'island must remain solid at any jump height')
 })
