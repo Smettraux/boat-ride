@@ -2,6 +2,7 @@ import { useMemo, useEffect } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { createWoodTexture } from './textures'
+import Flag from './Flag'
 
 function makeHull(depth: number, bevel: number) {
   const shape = new THREE.Shape()
@@ -93,10 +94,7 @@ export default function BoatModel() {
         <cylinderGeometry args={[.045,.06,1.65,8]}/>
         <meshStandardMaterial color="#d4b782" roughness={.8}/>
       </mesh>
-      <mesh position={[.31,2.42,-.77]} rotation={[0,0,.09]}>
-        <planeGeometry args={[.61,.32]}/>
-        <meshStandardMaterial color="#d96743" side={THREE.DoubleSide}/>
-      </mesh>
+      <Flag />
       <mesh position={[0,1.54,.24]} castShadow>
         <cylinderGeometry args={[.07,.10,.4,8]}/>
         <meshStandardMaterial color="#3b5357" metalness={.2}/>

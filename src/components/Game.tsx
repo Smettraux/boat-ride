@@ -1,6 +1,7 @@
 import Water from './Water'
 import Boat from './Boat'
 import Wake from './Wake'
+import { SmokeTrail, SplashEffects, BoatContactShadow } from './BoatEffects'
 import FishObjective from './FishObjective'
 import CameraController from './CameraController'
 import Island from './Island'
@@ -22,7 +23,10 @@ export default function Game() {
 
       {/* Bateau pilotable */}
       <Boat />
+      <BoatContactShadow />
       <Wake />
+      <SmokeTrail />
+      <SplashEffects />
 
       {/* === ÎLES === */}
       {islands.map(island => (

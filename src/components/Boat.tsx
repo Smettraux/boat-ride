@@ -7,9 +7,8 @@ import type { Controls } from '../physics/boatPhysics'
 import { waterHeight } from '../physics/waves'
 import BoatModel from './BoatModel'
 
-export const boatPosition = new THREE.Vector3()
-export const boatRotation = new THREE.Euler()
-export const boatVelocity = new THREE.Vector3()
+import { boatPosition, boatRotation, boatVelocity, emitJumpEvent } from '../physics/boatTelemetry'
+export { boatPosition, boatRotation, boatVelocity } from '../physics/boatTelemetry'
 
 const movementKeys: Record<string, keyof Controls> = {
   KeyW: 'forward', ArrowUp: 'forward', KeyS: 'backward', ArrowDown: 'backward',
@@ -45,7 +44,7 @@ export default function Boat() {
     }
     const handleKeyUp = (e: KeyboardEvent) => {
       const key = movementKeys[e.code]
-      if (key) keys.current[key] = false
+      if (key && key !== 'jump') keys.current[key] = false
     }
     const handleMouseDown = (e: MouseEvent) => {
       const store = useGameStore.getState()
@@ -89,7 +88,7 @@ export default function Boat() {
         boost: keys.current.boost || touch.boost, jump: keys.current.jump || touch.jump,
       }
       accumulator.current = advanceFixed(accumulator.current, dt, step => {
-        stepBoat(s, input, step, store.islands, buoys, contacts.current, store.applyBuoyImpulse)
+        stepBoat(s, input, step, store.islands, buoys, contacts.current, store.applyBuoyImpulse, emitJumpEvent)
         keys.current.jump = input.jump = false
         if (store.touchControls.jump) store.setTouchControl('jump', false)
       })

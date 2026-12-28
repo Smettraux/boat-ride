@@ -53,7 +53,7 @@ export default function Wake() {
   }, -1)
   return (
     <group ref={group}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 6.3]} renderOrder={1}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 6.3]} renderOrder={2}>
         <planeGeometry args={[6, 8, 18, 26]} />
         <shaderMaterial uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader}
           transparent depthWrite={false} side={THREE.DoubleSide} />

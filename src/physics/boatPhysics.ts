@@ -2,6 +2,15 @@ export const STEP = 1 / 120
 export const NORMAL_SPEED = 12
 export const BOOST_SPEED = 19
 export const WORLD_LIMIT = 45
+export const JUMP_SPEED = 8.2
+export const JUMP_GRAVITY = 17
+export interface JumpEvent {
+  type: 'takeoff' | 'landing'
+  x: number
+  z: number
+  yaw: number
+  speed: number
+}
 const BOAT_RADIUS = 2.15
 
 export interface Controls {
@@ -54,6 +63,7 @@ export function stepBoat(
   buoys: readonly Obstacle[],
   contacts: Set<string>,
   onBuoyContact: (id: string, impulseX: number, impulseZ: number) => void,
+  onJumpEvent?: (event: JumpEvent) => void,
 ) {
   const throttle = Number(input.forward) - Number(input.backward)
   const steer = Number(input.left) - Number(input.right)
@@ -80,14 +90,16 @@ export function stepBoat(
   boat.z += boat.vz * dt
 
   if (input.jump && boat.hop <= 0 && boat.hopVelocity === 0) {
-    boat.hopVelocity = 4.5
+    boat.hopVelocity = JUMP_SPEED
+    onJumpEvent?.({ type: 'takeoff', x: boat.x, z: boat.z, yaw: boat.yaw, speed })
   }
   if (boat.hop > 0 || boat.hopVelocity > 0) {
-    boat.hopVelocity -= 17 * dt
+    boat.hopVelocity -= JUMP_GRAVITY * dt
     boat.hop += boat.hopVelocity * dt
     if (boat.hop <= 0) {
       boat.hop = 0
       boat.hopVelocity = 0
+      onJumpEvent?.({ type: 'landing', x: boat.x, z: boat.z, yaw: boat.yaw, speed })
     }
   }
 

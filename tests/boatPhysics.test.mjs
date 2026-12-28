@@ -74,3 +74,22 @@ test('shared water height is bounded and varies over time', () => {
   for (let i=0;i<40;i++) assert.ok(Math.abs(waterHeight(i, -i*.4, i*.3)-WATER_LEVEL) <= max+1e-8)
   assert.notEqual(waterHeight(1, 2, 0), waterHeight(1, 2, 2))
 })
+
+// A jump generates exactly one splash at takeoff and one at water landing.
+test('arcade jump reaches about two metres and emits two splash events', () => {
+  const boat=initialBoatState()
+  const keys=emptyControls()
+  const contacts=new Set()
+  const events=[]
+  keys.jump=true
+  let max=0
+  for(let i=0;i<180;i++){
+    stepBoat(boat,keys,1/120,[],[],contacts,()=>{},e=>events.push(e))
+    keys.jump=false
+    max=Math.max(max,boat.hop)
+  }
+  assert.ok(max>1.8 && max<2.2, 'peak '+max)
+  assert.equal(boat.hop,0)
+  assert.equal(boat.hopVelocity,0)
+  assert.deepEqual(events.map(e=>e.type),['takeoff','landing'])
+})
