@@ -35,10 +35,10 @@ export default function UI() {
         <div className="identity">
           <span className="eyebrow"><span className="status-dot"/> PORTFOLIO INTERACTIF</span>
           <h1>Steve Mettraux</h1>
-          <span className="identity-subtitle">Boat Ride · Carnet de bord</span>
+          <span className="identity-subtitle">Développeur full-stack · Boat Ride</span>
         </div>
         <nav className="quick-nav" aria-label="Navigation du portfolio">
-          {sections.slice(0,4).map(s=><button key={s.id} className={activeSection===s.id?'selected':''} type="button" onClick={()=>openSection(s.id)} disabled={isFishing}>{s.title}</button>)}
+          {sections.map(s=><button key={s.id} className={activeSection===s.id?'selected':''} type="button" onClick={()=>openSection(s.id)} disabled={isFishing}>{s.title}</button>)}
         </nav>
       </header>
 
@@ -78,12 +78,30 @@ export default function UI() {
 
       {section && (
         <div className="modal-backdrop" onClick={closeSection}>
-          <section role="dialog" aria-modal="true" aria-labelledby="portfolio-title" className="portfolio-panel" onClick={e=>e.stopPropagation()}>
+          <section role="dialog" aria-modal="true" aria-labelledby="portfolio-title" className={section.projects ? "portfolio-panel projects-panel" : "portfolio-panel"} onClick={e=>e.stopPropagation()}>
             <button ref={closeRef} type="button" className="modal-close" aria-label="Fermer" onClick={closeSection}>×</button>
             <span className="eyebrow">ESCALE · {section.subtitle}</span>
             <h2 id="portfolio-title">{section.title}</h2>
             <p>{section.text}</p>
-            <ul>{section.highlights.map(item=><li key={item}>{item}</li>)}</ul>
+                        {section.highlights && <ul>{section.highlights.map(item=><li key={item}>{item}</li>)}</ul>}
+            {section.projects && <div className="project-grid">
+              {section.projects.map((project,i)=><article key={project.name} className="project-card">
+                <div className="project-card-top"><span className="project-number">{String(i+1).padStart(2,'0')}</span><span className="project-category">{project.category}</span></div>
+                <h3>{project.name}</h3>
+                <p>{project.description}</p>
+                <div className="tag-list">{project.stack.map(tag=><span key={tag} className="tech-tag">{tag}</span>)}</div>
+                {project.href && <a className="project-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`Voir le site ${project.name} (nouvel onglet)`}>Voir le site ↗</a>}
+              </article>)}
+            </div>}
+            {section.entries && <div className="entry-list">
+              {section.entries.map(entry=><article key={entry.title} className="entry-card">
+                <h3>{entry.title}</h3>
+                {entry.meta && <span className="entry-meta">{entry.meta}</span>}
+                {entry.description && <p>{entry.description}</p>}
+                {entry.tags && <div className="tag-list">{entry.tags.map(tag=><span key={tag} className="tech-tag">{tag}</span>)}</div>}
+              </article>)}
+            </div>}
+            <div className="portfolio-links"><a href="https://steve-mettraux.ch/" target="_blank" rel="noopener noreferrer">CV complet ↗</a><a href="https://steve-mettraux.ch/#contact" target="_blank" rel="noopener noreferrer">Contact ↗</a></div>
             <button type="button" className="continue-button" onClick={closeSection}>Reprendre la navigation <span>→</span></button>
           </section>
         </div>
